@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Share Location</h2>
+
+<button onclick="shareLocation()">
+Share My Location
+</button>
+
+<script>
+function shareLocation() {
+
+navigator.geolocation.getCurrentPosition(
+function(position){
+
+fetch("https://script.google.com/macros/s/AKfycbyhSClY_Peq1EIUYm7iK0mooYcyLqqrrh2bx8w28FueWDsWHNY7KmTcUuET8LqZ79w3/exec",{
+method:"POST",
+body:JSON.stringify({
+latitude: position.coords.latitude,
+longitude: position.coords.longitude
+})
+})
+.then(()=>alert("Location sent successfully"));
+
+},
+function(error){
+alert("Location permission denied");
+});
+
+}
+</script>
+
+</body>
+</html>
