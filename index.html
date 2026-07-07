@@ -1,34 +1,208 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Location Verification</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, sans-serif;
+}
+
+body{
+    background:#f4f7fb;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:450px;
+}
+
+.card{
+    background:#fff;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.logo{
+    text-align:center;
+    font-size:55px;
+    margin-bottom:10px;
+}
+
+.title{
+    text-align:center;
+    color:#1f2937;
+    font-size:24px;
+    font-weight:700;
+}
+
+.subtitle{
+    text-align:center;
+    color:#6b7280;
+    margin-top:8px;
+    margin-bottom:25px;
+}
+
+.input-group{
+    margin-bottom:15px;
+}
+
+label{
+    display:block;
+    margin-bottom:6px;
+    color:#374151;
+    font-weight:600;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    font-size:15px;
+}
+
+input:focus{
+    outline:none;
+    border-color:#2563eb;
+}
+
+button{
+    width:100%;
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:15px;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.status{
+    text-align:center;
+    margin-top:15px;
+    color:#374151;
+}
+
+.map{
+    margin-top:20px;
+    border-radius:12px;
+    overflow:hidden;
+    display:none;
+}
+
+iframe{
+    width:100%;
+    height:250px;
+    border:none;
+}
+</style>
+
+</head>
 <body>
 
-<h2>Share Location</h2>
+<div class="container">
+    <div class="card">
 
-<button onclick="shareLocation()">
-Share My Location
-</button>
+        <div class="logo">📍</div>
+
+        <div class="title">Location Verification</div>
+
+        <div class="subtitle">
+            Please enter your name and share your location.
+        </div>
+
+        <div class="input-group">
+            <label>Full Name</label>
+            <input type="text" id="name" placeholder="Enter your full name">
+        </div>
+
+        <button onclick="shareLocation()">
+            Share My Location
+        </button>
+
+        <div class="status" id="status"></div>
+
+        <div class="map" id="mapContainer">
+            <iframe id="mapFrame"></iframe>
+        </div>
+
+    </div>
+</div>
 
 <script>
-function shareLocation() {
 
-navigator.geolocation.getCurrentPosition(
-function(position){
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyhSClY_Peq1EIUYm7iK0mooYcyLqqrrh2bx8w28FueWDsWHNY7KmTcUuET8LqZ79w3/exec";
 
-fetch("https://script.google.com/macros/s/AKfycbyhSClY_Peq1EIUYm7iK0mooYcyLqqrrh2bx8w28FueWDsWHNY7KmTcUuET8LqZ79w3/exec",{
-method:"POST",
-body:JSON.stringify({
-latitude: position.coords.latitude,
-longitude: position.coords.longitude
-})
-})
-.then(()=>alert("Location sent successfully"));
+function shareLocation(){
 
-},
-function(error){
-alert("Location permission denied");
-});
+    let name = document.getElementById("name").value.trim();
 
+    if(name === ""){
+        alert("Please enter your name.");
+        return;
+    }
+
+    document.getElementById("status").innerHTML =
+    "Getting your location...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position){
+
+            let lat = position.coords.latitude;
+            let lng = position.coords.longitude;
+
+            fetch(WEBAPP_URL,{
+                method:"POST",
+                body:JSON.stringify({
+                    name:name,
+                    latitude:lat,
+                    longitude:lng
+                })
+            })
+            .then(res=>res.text())
+            .then(()=>{
+
+                document.getElementById("status").innerHTML =
+                "✅ Location submitted successfully";
+
+                document.getElementById("mapContainer").style.display =
+                "block";
+
+                document.getElementById("mapFrame").src =
+                `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+
+            });
+
+        },
+
+        function(error){
+
+            document.getElementById("status").innerHTML =
+            "❌ Location access denied.";
+
+        }
+
+    );
 }
+
 </script>
 
 </body>
